@@ -1,4 +1,4 @@
-.lm-data-grid-card {
+.lm-data-grid {
     display: inline-block;
     border-radius: 5px;
     background-color: white;
@@ -13,12 +13,6 @@
 
 .lm-data-grid-search-section[search='false'] {
     display: none;
-}
-
-.lm-data-grid-search-section input {
-    height: 28px;
-    margin-left: 5px;
-    padding: 5px;
 }
 
 .lm-data-grid-pagination-section {
@@ -52,7 +46,7 @@
     background: linear-gradient(to bottom, rgba(100, 100, 100, 0.1) 0%, rgba(0, 0, 0, 0.1) 100%);
 }
 
-.lm-data-grid-table {
+.lm-data-grid table {
     border-collapse: collapse;
     table-layout: fixed;
     white-space: nowrap;
@@ -60,56 +54,52 @@
     width: 0;
 }
 
-.lm-data-grid-table .lm-data-grid-selected {
+.lm-data-grid table .lm-data-grid-selected {
     outline: solid 1px #00000011;
 }
 
-.lm-data-grid-table tbody tr:nth-child(even) {
+.lm-data-grid table tbody tr:nth-child(even) {
     box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, 0.01);
 }
 
-.lm-data-grid-table tbody tr:nth-child(odd) {
+.lm-data-grid table tbody tr:nth-child(odd) {
     box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, 0.03);
 }
 
-.lm-data-grid-table td,
-.lm-data-grid-table th {
-    padding: 9px 10px;
-    margin: 0;
+.lm-data-grid table td,
+.lm-data-grid table th {
+    padding: 10px;
     border: solid 1px transparent;
 }
 
-.lm-data-grid-table th {
+.lm-data-grid table th {
     border-bottom-color: #757575;
     user-select: none;
 }
 
-.lm-data-grid-table thead tr {
-    height: 37px;
-}
-
-.lm-data-grid-table tbody td {
-    font-size: 14px;
-    height: 1px;
+.lm-data-grid table tbody td {
     box-sizing: border-box;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: clip;
 }
 
-.lm-data-grid-table .edit-mode {
-    text-overflow: inherit !important;
-    outline: solid 1px #000000;
+.lm-data-grid table td[contenteditable] {
+    text-overflow: inherit;
+    outline: 1px solid black;
 }
 
-table:hover {
-    cursor: pointer;
+.lm-data-grid table th[data-sorted]::after {
+    margin-top: -2px;
+    margin-left: 5px;
+    position: absolute;
 }
 
-.lm-data-grid-table .sort-arrow::after {
+.lm-data-grid table th[data-sorted='desc']::after {
     content: '\2191';
 }
 
-.lm-data-grid-table .sort-descending::after {
+.lm-data-grid table th[data-sorted='asc']::after {
     content: '\2193';
+
 }

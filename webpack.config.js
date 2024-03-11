@@ -18,11 +18,16 @@ module.exports = (env, argv) => {
             filename: '[name].js'
         },
         externals: {
-            lemonadejs: 'lemonade'
+            lemonadejs: {
+                commonjs: 'lemonadejs',
+                commonjs2: 'lemonadejs',
+                amd: 'lemonadejs',
+                root: 'lemonade'
+            }
         },
         plugins: [],
         optimization: {
-            minimize: true
+            minimize: false
         },
         module: {
             rules: [
