@@ -437,16 +437,12 @@ if (! lemonade && typeof(require) === 'function') {
                 columns += ` :ready="self.parent.render"`;
             }
             if (v.name) {
-                console.log('kkx')
                 columns += ` data-name="${v.name}">{{self.${v.name}}}</td>`;
             } else {
                 // TODO: prepare for common arrays
                 columns += ` data-x="${k}">{{self.${k}}}</td>`;
             }
         });
-
-        console.log(self.result)
-        console.log(columns)
 
         return `<div class="lm-data-grid" :data="self.data" onkeydown="self.keydown">
             <div class="lm-data-grid-search-section" search="{{self.search}}">Search: <input type='text' :bind="self.input"/></div>
@@ -462,11 +458,9 @@ if (! lemonade && typeof(require) === 'function') {
 
     return function (root, options) {
         if (typeof root == 'object') {
-            console.log('1')
             lemonade.render(Datagrid, root, options);
             return options;
         } else {
-            console.log('2')
             return Datagrid.call(this, root);
         }
     };
