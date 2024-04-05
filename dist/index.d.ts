@@ -19,6 +19,8 @@ declare namespace Datagrid {
         width?: string;
         /** Render */
         render?: () => void;
+        /** Wrap the text */
+        wrap?: Boolean;
     }
 
     interface Item {

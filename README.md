@@ -236,5 +236,5 @@ The LemonadeJS data grid is released under the MIT.
 
 ## Other Tools
 
--   [jSuites](https://jsuites.net/v4/)
+-   [jSuites](https://jsuites.net)
 -   [Jspreadsheet](https://jspreadsheet.com)
