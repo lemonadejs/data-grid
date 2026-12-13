@@ -1,240 +1,184 @@
-# Javascript Data Grid
+# `<Data-grid />` — @lemonadejs/data-grid
 
-[Official website and documentation is here](https://lemonadejs.net/components/data-grid)
+LemonadeJS datagrid block — virtualized big-data grid, contract-verified, framework-agnostic.
 
-Compatible with Vanilla JavaScript, LemonadeJS, React, Vue or Angular.
+**✓ verified** — 33 contract checks · framework-agnostic · zero dependencies
 
-The JavaScript Data Grid is a lightweight library that effortlessly enables you to embed lightweight data grids into your applications. Compatible with Vanilla JavaScript, LemonadeJS, React, VueJS, and Angular, this versatile component allows you to conveniently load JSON data, define columns, and seamlessly render the grid within your HTML. Enjoy robust features like search, pagination, and editable rows, empowering you to build interactive and feature-rich data grid experiences.
+## Overview
 
-## Features
+<Datagrid /> — the lightweight, virtualized data grid. Built FOR the
+v6 engine's mutable-state model: pass `data` by reference, mutate it
+and touch() — the grid re-renders only its visible window. 100k rows
+keep ~a viewport of DOM alive.
 
--   Lightweight: The lemonade data grid is only about 4 KBytes;
--   Customizable: You can define columns and user-defined actions to suit your use case;
--   Reactive: Any changes to the underlying data are automatically applied to the HTML, making it easy to keep your grid up-to-date;
--   Integration: It can be used as a standalone library or integrated with any modern framework;
+  - virtual scrolling (fixed rowheight), sticky header, one scroller
+  - sorting (header click: asc → desc → off), numeric-aware
+  - search across all columns (built-in box or api.setSearch)
+  - selection: 'single' (row click) or 'multiple' (checkbox column
+    with select-all)
+  - inline editing (double-click or Enter; Escape cancels; commits
+    mutate YOUR row objects and fire onchange)
+  - keyboard: arrows move the active cell, Enter edits, Space toggles
+    selection; ArrowUp past the first row reaches the header row, where
+    Enter/Space toggles sort and Shift+ArrowLeft/Right resizes the column
+  - pagination mode (pagination > 0) instead of virtual scroll
+  - column customization: drag the header edge to resize (widths turn
+    px, oncolumnresize on release), column.hidden + api.setColumn for
+    runtime changes, headerrender for custom header content,
+    column.class on body cells
+  - remote data (v5 parity): `url` fetches the rows on mount when
+    data is empty; with `remote` the SERVER owns search/sort/paging —
+    every page change, search and sort re-fetches with
+    ?pagination=&page=&orderBy=&asc=&term= and the response's
+    { result, total } feeds the window and the pager (caller-owned
+    totals), a bare array works too
+  - zebra striping (`zebra`), themable via --lm-* tokens
+  - `resizable` gates the header drag handles. v5 defaulted to OFF;
+    v6 keeps its always-on behavior as the default (true) so existing
+    v6 users are unaffected — pass resizable="false" for v5's default
+  - api.setValue(x, y, value): x is the column index OR name, y the
+    row index (v5 argument order). v5 fired onupdate; v6 funnels it
+    into onchange with the (row, columnName, value, oldValue) shape
+  - onchangepage(page) + onsearch(query, total): v5 passed the
+    instance — v6 events are data-only
 
-## Getting Started
+Not a spreadsheet: no formulas, no merged cells — that is jspreadsheet.
 
-You can install using NPM or using directly from a CDN.
+Example — `columns` maps row keys to grid columns (fields: `Column`):
 
-### npm Installation
+    const rows = [{ name: 'Ada', role: 'Engineer', age: 36 }];
+    const columns = [
+        { name: 'name', title: 'Name', width: 160 },        // 160 = '160px'
+        { name: 'role', title: 'Role' },                     // '1fr'
+        { name: 'age', title: 'Age', type: 'number', width: '80px' },
+    ];
+    html`<${Datagrid} data="${rows}" columns="${columns}" height="300" />`
 
-To install it in your project using npm, run the following command:
+## Install
 
 ```bash
-$ npm install @lemonadejs/datagrid
+npm install lemonadejs@6 @lemonadejs/data-grid@next
 ```
 
-### CDN
-
-To use data grid via a CDN, include the following script tags in your HTML file:
-
-```html
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lemonadejs/dist/lemonade.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@lemonadejs/datagrid/dist/index.min.js"></script>
+```js
+import Data-grid from '@lemonadejs/data-grid';
+import '@lemonadejs/data-grid/style.css';
 ```
 
-### Usage
+## Usage
 
-There are two ways to instantiate a Data Grid, Programmatically or Dynamically
+```js
+import { html, mount } from 'lemonadejs';
 
-#### Programmatically
+const App = () => html`<div>
+    <${Data-grid} />
+</div>`;
 
-Create an instance of the data grid by providing the DOM element, and the **_options_** object.
-
-```html
-<div id="root"></div>
-<script>
-    const root = document.getElementById('root')
-    Datagrid(root, {
-        data: [
-            { id: 1, person: 'Maria', age: 28 },
-            { id: 2, person: 'Carlos', age: 33 }
-        ],
-        columns: [
-            { name: 'person', title: 'Name' },
-            { name: 'age', title: 'Age' }
-        ]
-    })
-</script>
+mount(App, document.getElementById('root'));
 ```
 
-#### Dynamically with LemonadeJS
+Three deployment forms, one component:
 
-The LemonadeJS data grid is invoked within the template, with the options being passed as properties.
-
-```javascript
-import Datagrid from '@lemonadejs/datagrid'
-
-export default function Component() {
-    let self = this;
-
-    self.data = [
-        { id: 1, person: 'Maria', age: 28 },
-        { id: 2, person: 'Carlos', age: 33 }
-    ]
-
-    self.columns = [
-        { name: 'person', title: 'Name' },
-        { name: 'age', title: 'Age' }
-    ]
-
-    return `<Datagrid :data="self.data" :columns="self.columns" />`
-}
+```js
+html`<${Data-grid} />`                       // by value (no registration)
+setComponents({ Data-grid });               // then <Data-grid /> by name anywhere
+createWebComponent(Data-grid);              // <lm-data-grid> in plain HTML/any framework
 ```
 
-### Configuration
+## Props
 
-Additionally, you have the option of incorporating **_pagination_** and **_search_** functionalities by including them in the options. For example:
+Every declared prop arrives as a **live state** — pass a value for a snapshot or a
+state for a two-way live wire. Attribute strings are coerced to the declared type.
 
-```javascript
-Datagrid(root, {
-    data: [
-        { id: 1, person: 'Maria', age: 28 },
-        { id: 2, person: 'Carlos', age: 33 }
-    ],
-    columns: [
-        { name: 'person', title: 'Name' },
-        { name: 'age', title: 'Age' }
-    ],
-    pagination: 5, // Each page will contain this quantity of items.
-    search: true
-})
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `data` | array | — | row objects BY REFERENCE (mutate + touch()) |
+| `columns` | array | — | Column[] |
+| `height` | number | `360` | viewport height (virtual mode) |
+| `rowheight` | number | `36` |  |
+| `selectable` | string | `''` | '' \| 'single' \| 'multiple' |
+| `editable` | boolean | `false` | grid default; column.editable overrides |
+| `search` | boolean | `false` | built-in search box |
+| `pagination` | number | `0` | rows per page; 0 = virtual scroll |
+| `url` | string | `''` | fetch rows on mount when data is empty (v5: url) |
+| `remote` | boolean | `false` | with url: server-side search/sort/pagination (v5: remote) |
+| `zebra` | boolean | `false` | stripe every second row |
+| `resizable` | boolean | `true` | header drag-resize handles (v5 default: false) |
+
+### `Column`
+
+| Field | Type | Description |
+|---|---|---|
+| `name` (required) | `string` | Key into each row object |
+| `title` | `string` | Header label (defaults to name) |
+| `width` | `string \| number` | CSS grid track, e.g. '120px' \| '2fr' \| 'minmax(80px, 1fr)', or a number of pixels (default '1fr') |
+| `align` | `'left' \| 'center' \| 'right'` |  |
+| `type` | `'text' \| 'number' \| 'checkbox'` | number: numeric sort + right align; checkbox: boolean cell |
+| `render` | `(value: unknown, row: Record<string, unknown>) => string \| View` | Custom cell content: a string, or an html`` view — ANY block can live in a cell (&lt;${Switch} />, &lt;${Rating} />, buttons...) |
+| `sortable` | `boolean` |  |
+| `editable` | `boolean` |  |
+| `hidden` | `boolean` | Hide the column entirely (header, cells, grid track). Live: flip it and touch() the columns state, or use api.setColumn |
+| `headerrender` | `(col: Column) => string \| View` | Custom header content: a string or an html`` view. The sort arrow and the resize handle are still appended |
+| `class` | `string` | Extra class on every body cell of this column |
+
+## Events
+
+All event names are lowercase (the platform convention — LJS-305 warns otherwise).
+
+- `onchange` — (row, columnName, value, oldValue)
+- `onselect` — (selectedRows)
+- `onsort` — (columnName, direction \| null)
+- `onrowclick` — (row, event)
+- `oncolumnresize` — (columnName, widthPx) on handle release
+- `onchangepage` — (page) — zero-based, after the page actually moves
+- `onsearch` — (query, total) — total after the filter/fetch settles
+
+## API (via `ref`)
+
+```js
+import { ref } from 'lemonadejs';
+const data-grid = ref();
+html`<${Data-grid} ref="${data-grid}" />`;
+// data-grid.current.getSelected(...)  ·  data-grid.current.setSearch(...)  ·  data-grid.current.sort(...)  ·  data-grid.current.page(...)  ·  data-grid.current.refresh(...)  ·  data-grid.current.setColumn(...)  ·  data-grid.current.setValue(...)
 ```
 
-### Examples
+- `getSelected()`
+- `setSearch()`
+- `sort()`
+- `page()`
+- `refresh()`
+- `setColumn()`
+- `setValue()`
 
-Here are a few examples of DataGridLM in action:
+## Styling
 
--   [Basic Data Grid Example](https://lemonadejs.net/components/data-grid#example-1)
--   [Example with Large Data Sets](https://lemonadejs.net/components/data-grid#example-2)
--   [Example with Data Addition and Deletion](https://lemonadejs.net/components/data-grid#example-3)
+All classes follow the `lm-data-grid-*` convention; visual variants are `data-*`
+attributes on the root. Override freely — there is no styling engine to fight.
 
-<br>
+## Contract
 
-## React wrapper
+The machine-readable schema ships with the package:
 
-Utilize the Data Grid React component to integrate the grid into your React applications seamlessly. This wrapper simplifies the process, enabling you to display, manipulate, and interact with large datasets using React's declarative and component-based approach. Enjoy the convenience and power of the Data Grid, making data management a breeze within your React projects.
-
-```npm install @lemonadejs/react-data-grid```
-
+```js
+import contract from '@lemonadejs/data-grid/contract.json';
 ```
-import React, { useRef, useState } from "react";
-import Datagrid from '@lemonadejs/react-data-grid';
- 
-default export function App() {
-    const datagrid = useRef();
- 
-    const [columns, setColumns] = useState([
-        { name: 'name', title: 'Product', width: '200px', align: 'left' },
-        { name: 'price', title: 'Price', width: '100px', align: 'center' },
-        { name: 'description', title: 'Description', width: '300px', align: 'left' },
-    ])
- 
-    const [data, setData] = useState([
-        {
-            id: 1,
-            name: "T-Shirt",
-            price: 19.99,
-            description: "This is a high-quality cotton t-shirt in a variety of colors and sizes.",
-        },
-        {
-            id: 2,
-            name: "Jeans",
-            price: 49.99,
-            description: "These are premium denim jeans in a slim-fit style.",
-        },
-        {
-            id: 3,
-            name: "Sneakers",
-            price: 79.99,
-            description: "These are comfortable and stylish sneakers in a range of colors.",
-        },
-        {
-            id: 4,
-            name: "Backpack",
-            price: 39.99,
-            description: "This is a durable and spacious backpack with multiple compartments.",
-        },
-    ])
- 
-    // This function assigns a value to the second cell of the column 'name'.
-    const setItemValue = function () {
-        datagrid.current.setValue('name', 1, 'Blue Jeans')
-    }
- 
-    // This function update the current page in pagination to 2.
-    const goToPage2 = function () {
-        datagrid.current.page = 1;
-    }
- 
-    return (<>
-        <Datagrid
-            ref={datagrid}
-            data={data}
-            columns={columns}
-            pagination={2}
-            onupdate={() => console.log('Datagrid was updated')}
-            onchangepage={() => console.log('Datagrid page changed')}
-        />
-        <button onclick={() => goToPage2()}>Go To Page 2</button>
-        <button onclick={() => setItemValue()}>Change Value in 'Name' Second Line</button>
-    </>);
-}
-```
+
+`verify.json` carries the conformance proof produced by `verify(Data-grid)`.
 
 ## Development
 
-You can clone the project on github.
-
-git clone https://github.com/lemonadejs/data-grid.git
-
-### Running the project
-
-To run the project in development mode, use the following commands:
-
 ```bash
-$ npm i
-$ npm start
+npm install
+npm run dev        # playground at http://localhost:3000/
+npm test           # vitest + jsdom
+npm run typecheck
+npm run build      # contract + verify gate, dist/, README
 ```
 
-This will start a web-server with a DataGrid page as playground.
-
-### Running Tests
-
-After installing the packages run:
-
-```bash
-$ npm run test
-```
-
-To see more details in a browser:
-
-```bash
-$ npm run test:browser
-```
-
-To have more information about test coverage:
-
-```bash
-$ npm run test:coverage
-```
-
-## Contributing
-
-The LemonadeJS data grid is an open-source project, and contributions are welcome! If you find a bug or have a feature request, please open an issue on GitHub. To contribute code, please fork the repository and submit a pull request.
-
-Ensure that you run the formatting plugins to maintain consistent code patterns. You can use the following command to do that:
-
-```bash
-$ npm run format
-```
+This README is generated by `npm run docs` from the source header, the
+contract literal and its inline comments: edit those, not this file.
+Report bugs at https://github.com/lemonadejs/data-grid/issues.
 
 ## License
 
-The LemonadeJS data grid is released under the MIT.
-
-## Other Tools
-
--   [jSuites](https://jsuites.net)
--   [Jspreadsheet](https://jspreadsheet.com)
+MIT — see `LICENSE.md`.

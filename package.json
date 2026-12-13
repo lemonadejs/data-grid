@@ -1,58 +1,67 @@
 {
     "name": "@lemonadejs/data-grid",
-    "title": "JavaScript data grid component using LemonadeJS",
-    "description": "The JavaScript data grid component using LemonadeJS is a lightweight and flexible tool that allows developers to create dynamic and interactive tables on web pages. The component supports dynamic data loading, sorting, filtering, and pagination, making it easy for users to find the information they need quickly. It is highly customizable, allowing developers to configure the appearance and behavior of the table to suit their needs. LemonadeJS data grid component is easy to integrate into existing web applications and is compatible with all major web browsers.",
-    "version": "1.2.4",
-    "main": "./dist/index.js",
-    "types": "./dist/index.d.ts",
-    "author": {
-        "name": "Contact <contact@lemonadejs.net>",
-        "url": "https://lemonadejs.net"
+    "version": "6.0.0",
+    "description": "LemonadeJS datagrid block — virtualized big-data grid, contract-verified, framework-agnostic.",
+    "license": "MIT",
+    "homepage": "https://lemonadejs.com/docs/plugins/datagrid/",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/lemonadejs/data-grid.git"
+    },
+    "bugs": {
+        "url": "https://github.com/lemonadejs/data-grid/issues"
     },
     "keywords": [
-        "javascript grid with search and pagination",
-        "lemonadejs plugins",
-        "js",
-        "library",
-        "javascript plugins",
-        "javascript data grid",
-        "data grid"
+        "datagrid",
+        "data-grid",
+        "table",
+        "grid",
+        "virtual-scroll",
+        "lemonadejs",
+        "web-components"
     ],
-    "dependencies": {
-        "lemonadejs": "^4.0.7"
+    "main": "dist/index.js",
+    "module": "dist/index.mjs",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.mjs",
+            "require": "./dist/index.js"
+        },
+        "./style.css": "./dist/style.css",
+        "./contract.json": "./contract.json"
     },
+    "sideEffects": [
+        "**/*.css"
+    ],
+    "files": [
+        "dist",
+        "contract.json",
+        "verify.json"
+    ],
     "scripts": {
-        "format": "npm run prettier:fix && npm run lint:fix",
-        "lint": "eslint .",
-        "lint:fix": "eslint --fix .",
-        "prettier": "prettier --check .",
-        "prettier:fix": "prettier --write .",
-        "start": "npx webpack serve --history-api-fallback",
-        "build": "npx webpack --mode=production --config webpack.config.js",
-        "test": "mocha --recursive --require=mocha.config.js",
-        "test:watch": "mocha --recursive --watch --parallel --reporter min --require=mocha.config.js",
-        "test:browser": "mocha --recursive --reporter mochawesome --config mocha.config.js",
-        "test:coverage": "c8 mocha --recursive --config mocha.config.js"
+        "build": "node scripts/build.js && node scripts/docs.js",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "typecheck": "tsc --noEmit",
+        "dev": "node scripts/dev.js",
+        "docs": "node scripts/docs.js",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    },
+    "peerDependencies": {
+        "lemonadejs": "^6.0.0"
     },
     "devDependencies": {
-        "c8": "^7.13.0",
-        "chai": "^4.3.7",
-        "copy-webpack-plugin": "^11.0.0",
-        "css-loader": "^6.7.3",
-        "eslint": "^8.40.0",
-        "eslint-config-prettier": "^8.8.0",
-        "html-replace-webpack-plugin": "^2.6.0",
-        "html-webpack-plugin": "^5.5.0",
-        "jsdoc": "^4.0.2",
+        "@lemonadejs/switch": "^6.0.0-beta.0",
+        "@types/node": "^26.1.0",
+        "esbuild": "^0.24.0",
         "jsdom": "^22.0.0",
-        "jsdom-global": "^3.0.2",
-        "mini-css-extract-plugin": "^2.7.2",
-        "mocha": "^10.2.0",
-        "mochawesome": "^7.1.3",
-        "prettier": "2.8.8",
-        "style-loader": "^3.3.1",
-        "webpack": "^5.87.0",
-        "webpack-cli": "^5.1.4",
-        "webpack-dev-server": "^4.11.1"
+        "lemonadejs": "^6.0.1",
+        "typescript": "^5.6.0",
+        "vitest": "^2.1.0"
+    },
+    "publishConfig": {
+        "tag": "next"
     }
 }
